@@ -1,13 +1,13 @@
 <!doctype html><html><head>
 <meta charset=utf8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="略してシミジャン。オレンジ色のネコを操作して、足場を跳び継ぎながら空高く登ろう！">
+<meta name="description" content="略してシミジャン。オレンジ色のしみずっちを操作して、足場を跳び継ぎながら空高く登ろう！">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="しみず大ジャンプ！（略してシミジャン）。オレンジ色のネコが足場を跳び継いで空を目指す縦スクロールのジャンプゲーム。画面をタップした場所へネコを誘導し、ばねに乗ると超大ジャンプ。高く登るほど難しくなり、足場が動き、とりが飛んでくる。ドゥードゥルジャンプのような遊び方で、手描きの紙のようなデザイン。">
+<meta name="claude:search" content="しみず大ジャンプ！（略してシミジャン）。オレンジ色のしみずっちが足場を跳び継いで空を目指す縦スクロールのジャンプゲーム。画面をタップした場所へしみずっちを誘導し、ばねに乗ると超大ジャンプ。高く登るほど難しくなり、足場が動き、とりが飛んでくる。ドゥードゥルジャンプのような遊び方で、手描きの紙のようなデザイン。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="500en ミニゲーム">
 <meta property="og:title" content="しみず大ジャンプ！｜シミジャン">
-<meta property="og:description" content="高く跳んでみせるっすよ！オレンジ色のネコを操作して、足場を跳び継ぎながら空高く登ろう！">
+<meta property="og:description" content="高く跳んでみせるっすよ！オレンジ色のしみずっちを操作して、足場を跳び継ぎながら空高く登ろう！">
 <meta property="og:url" content="https://500en.github.io/shimijan/">
 <meta property="og:image" content="https://500en.github.io/shimijan/ogp_shimijan.png">
 <meta property="og:image:secure_url" content="https://500en.github.io/shimijan/ogp_shimijan.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="高く跳んでみせるっすよ、と話すオレンジ色のキャラクター">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="しみず大ジャンプ！｜シミジャン">
-<meta name="twitter:description" content="高く跳んでみせるっすよ！オレンジ色のネコを操作して、足場を跳び継ぎながら空高く登ろう！">
+<meta name="twitter:description" content="高く跳んでみせるっすよ！オレンジ色のしみずっちを操作して、足場を跳び継ぎながら空高く登ろう！">
 <meta name="twitter:image" content="https://500en.github.io/shimijan/ogp_shimijan.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>しみず大ジャンプ！｜シミジャン</title>
 </head><body>
@@ -153,7 +153,7 @@ h1 small { display: block; font-size: calc(var(--u) * 28); line-height: 1.2; let
       <p class="lead">略してシミジャン。登るほど難しくなる。</p>
       <button id="go" class="btn" type="button">スタート</button>
       <ul class="how">
-        <li>タップした場所へネコを誘導（押したままドラッグもOK）</li>
+        <li>タップした場所へしみずっちを誘導（押したままドラッグもOK）</li>
         <li>キーボードは ← → か A D</li>
         <li>ばねを踏むと超大ジャンプ</li>
         <li>高く登るほど、足場もとりもいじわるに</li>
@@ -205,6 +205,23 @@ let kLeft = false, kRight = false, targetX = null, ripples = [];
 
 /* ---------- sound ---------- */
 let ac = null, soundOn = true;
+// BGM is stored beside index.html as bigjump.mp3.
+const bgm = new Audio('bigjump.mp3');
+bgm.loop = true;
+bgm.preload = 'auto';
+bgm.volume = 0.65;
+function startBgm() {
+  if (!soundOn) return;
+  try {
+    bgm.currentTime = bgm.currentTime || 0;
+    const playResult = bgm.play();
+    if (playResult && typeof playResult.catch === 'function') playResult.catch(() => {});
+  } catch (_) {}
+}
+function stopBgm() {
+  bgm.pause();
+  try { bgm.currentTime = 0; } catch (_) {}
+}
 function beep(f0, f1, d, type, vol) {
   if (!soundOn) return;
   try {
@@ -558,6 +575,7 @@ function begin() {
   reset();
   toastEl.classList.remove('show');
   state = 'play';
+  startBgm();
   player.vy = -820; player.sq = 1;
   startPanel.hidden = true; overPanel.hidden = true;
   beep(320, 520, 0.1, 'sine', 0.1);
@@ -565,6 +583,7 @@ function begin() {
 
 function gameOver(why) {
   state = 'over'; overAt = performance.now();
+  stopBgm();
   ttlEl.textContent = why === 'bird' ? 'ガツン！' : 'ドスン！';
   toastEl.classList.remove('show');
   beep(300, 70, 0.5, 'sawtooth', 0.07);
@@ -614,6 +633,8 @@ sndBtn.addEventListener('click', () => {
   soundOn = !soundOn;
   sndBtn.setAttribute('aria-pressed', String(soundOn));
   sndBtn.textContent = soundOn ? '音 ON' : '音 OFF';
+  if (soundOn && state === 'play') startBgm();
+  else if (!soundOn) bgm.pause();
 });
 
 /* ---------- layout and loop ---------- */
